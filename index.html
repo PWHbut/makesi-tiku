@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>马克思主义基本原理 · 题库与复习资料</title><style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("makesiTheme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script><title>马克思主义基本原理 · 题库与复习资料</title><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f6fb;color:#1c2433}
 header{background:linear-gradient(135deg,#8c1d18,#c0392b);color:#fff;padding:22px 18px}
 h1{margin:0;font-size:24px}.sub{opacity:.9;font-size:13px;margin-top:6px;line-height:1.6}
@@ -114,66 +114,69 @@ main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env
 /* —— 减少动态 / 深色跟随系统 —— */
 @media (prefers-reduced-motion:reduce){*{transition:none!important}button:active{transform:none}}
 
-/* ===== 设计优化：液态玻璃 + 深色模式（参考 dinggao.design / darkmodedesign.com）===== */
-:root{color-scheme:dark;--bg:#08090c;--panel:rgba(255,255,255,.045);--panel2:rgba(255,255,255,.07);--line:rgba(255,255,255,.09);--txt:#f2f3f7;--mut:#9aa3b5;--red:#e5484d;--red2:#ff6b5e;--ok:#3dd68c;--bad:#ff6369}
+/* ===== 设计规范（严格按 dinggao.design 官方规范 + darkmodedesign.com 深色优先）=====
+   dinggao: 画布只用黑白（浅 #FFFFFF/#F8F9FB、深 #050608）；唯一强调色冰蓝→钴蓝；
+   禁紫蓝渐变/彩虹/霓虹光晕；Inter/SF Pro 正文、等宽数字；控件高 32/40/48、间距≥8px；
+   深色层级 #090A0D→#13151B→#1B1E26、1px rgba(255,255,255,.08) 边缘光、文字 #F2F3F5/#8E929B。
+   darkmodedesign: 深色为默认、高对比、细描边分层。绿/红仅作答对/答错功能状态色。 */
+:root{--accent:#3291FF;--accent2:#7db8ff;--ok:#2f9e63;--bad:#d64545}
+html[data-theme="dark"]{color-scheme:dark;--bg:#050608;--canvas:#090A0D;--card:#13151B;--raise:#1B1E26;--line:rgba(255,255,255,.08);--txt:#F2F3F5;--mut:#8E929B;--glass:rgba(19,21,27,.62);--sel:rgba(50,145,255,.16);--okbg:rgba(47,158,99,.14);--badbg:rgba(214,69,69,.14)}
+html[data-theme="light"]{color-scheme:light;--bg:#F8F9FB;--canvas:#FFFFFF;--card:#FFFFFF;--raise:#EFEFF4;--line:rgba(0,0,0,.08);--txt:#1D1D1F;--mut:#6e6e73;--glass:rgba(255,255,255,.62);--sel:rgba(50,145,255,.12);--okbg:rgba(47,158,99,.12);--badbg:rgba(214,69,69,.10)}
 html{background:var(--bg)}
-body{background:
- radial-gradient(900px 480px at 85% -10%,rgba(229,72,77,.20),transparent 60%),
- radial-gradient(800px 520px at -10% 0%,rgba(255,176,66,.10),transparent 55%),
- radial-gradient(1000px 700px at 50% 115%,rgba(80,100,255,.10),transparent 60%),
- var(--bg);color:var(--txt);-webkit-font-smoothing:antialiased}
-::selection{background:rgba(229,72,77,.45);color:#fff}
+body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
+::selection{background:var(--accent);color:#fff}
 header{background:transparent;padding:40px 18px 8px;text-align:center}
-h1{font-size:30px;letter-spacing:.02em;background:linear-gradient(180deg,#fff,#c9cedb);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font-size:30px;letter-spacing:-.02em;color:var(--txt)}
 .sub{color:var(--mut);font-size:13.5px}
-.topnav{top:12px;max-width:560px;margin:14px auto 4px;padding:6px;gap:6px;border-radius:99px;background:rgba(18,19,24,.62);border:1px solid var(--line);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);box-shadow:0 12px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.10)}
-.topnav button{background:transparent;color:var(--mut);border-radius:99px;box-shadow:none;transition:all .25s cubic-bezier(.34,1.4,.64,1)}
-.topnav button.on{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.07));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 16px rgba(0,0,0,.35)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-button{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:14px;transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .2s,border-color .2s}
-button:hover{background:rgba(255,255,255,.11)}
+.topnav{top:12px;max-width:640px;margin:14px auto 4px;padding:6px;gap:8px;border-radius:99px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);box-shadow:0 12px 40px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.10);align-items:center}
+.topnav button{background:transparent;color:var(--mut);border-radius:99px;box-shadow:none;min-height:40px;transition:all .25s cubic-bezier(.34,1.4,.64,1)}
+.topnav button.on{background:var(--raise);color:var(--txt);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+/* 深色开关：dinggao Liquid Glass Fluid Toggle 形态（胶囊轨道+玻璃滑块） */
+.theme-switch{flex:none!important;width:56px;height:32px;min-height:32px!important;padding:3px!important;border-radius:99px!important;background:var(--raise)!important;border:1px solid var(--line)!important;position:relative}
+.theme-switch .knob{display:block;width:24px;height:24px;border-radius:50%;background:linear-gradient(180deg,#fff,#dfe6f2);box-shadow:0 2px 8px rgba(0,0,0,.25),inset 0 1px 0 #fff;transition:transform .35s cubic-bezier(.34,1.56,.64,1);font-size:13px;line-height:24px;text-align:center}
+html[data-theme="dark"] .theme-switch .knob{transform:translateX(24px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+button{background:var(--raise);color:var(--txt);border:1px solid var(--line);border-radius:14px;min-height:48px;transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .2s,border-color .2s}
 button:active{transform:scale(.97)}
-.primary{background:linear-gradient(180deg,var(--red2),var(--red));color:#fff;border-color:rgba(255,255,255,.18);box-shadow:0 8px 24px rgba(229,72,77,.35),inset 0 1px 0 rgba(255,255,255,.35)}
-.primary:hover{background:linear-gradient(180deg,#ff7d6e,#f05257);filter:none}
-.cat{background:var(--panel2);border:1px solid var(--line)}
-.cat:hover{border-color:rgba(255,107,94,.45);transform:translateY(-1px)}
+.primary{background:var(--accent);color:#fff;border-color:transparent;font-weight:600}
+.cat{background:var(--raise);border:1px solid var(--line)}
+.cat:hover{border-color:var(--accent)}
 .cat span,.meta,.hint,.small{color:var(--mut)}
-.stem{letter-spacing:.01em}
-.opt{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px}
-.opt:hover{border-color:rgba(255,255,255,.28);transform:translateX(3px);filter:none}
-.opt.sel{border-color:var(--red2);background:rgba(229,72,77,.14)}
-.opt.right{border-color:var(--ok);background:rgba(61,214,140,.13)}
-.opt.wrong{border-color:var(--bad);background:rgba(255,99,105,.13)}
-.bar{background:rgba(255,255,255,.08);height:6px}
-.bar i{background:linear-gradient(90deg,var(--red),#ffb042);border-radius:99px;transition:width .45s cubic-bezier(.34,1.3,.64,1)}
+.opt{background:var(--canvas);border:1px solid var(--line);border-radius:16px;color:var(--txt)}
+.opt:hover{border-color:var(--accent);filter:none}
+.opt.sel{border-color:var(--accent);background:var(--sel)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.bar{background:var(--raise);height:6px}
+.bar i{background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:99px;transition:width .45s cubic-bezier(.34,1.3,.64,1)}
 .fb{border:1px solid var(--line)}
-.fb.ok{background:rgba(61,214,140,.10)}.fb.no{background:rgba(255,99,105,.10)}
-.badge{background:rgba(229,72,77,.20);color:#ff9d97;border:1px solid rgba(229,72,77,.4)}
-.badge.multi{background:rgba(168,110,255,.16);color:#cdb2ff;border-color:rgba(168,110,255,.4)}
-.badge.judge{background:rgba(80,160,255,.15);color:#a8ccff;border-color:rgba(80,160,255,.4)}
-.tabs button.on{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.07));color:#fff;border-color:rgba(255,255,255,.2)}
-.flash{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border-radius:26px}
-.flash .a{color:#ffb3ad}
-details h4{color:#ff9d97}
-a{color:#ff9d97}
+.fb.ok{background:var(--okbg)}.fb.no{background:var(--badbg)}
+.badge{background:var(--sel);color:var(--accent);border:1px solid var(--accent)}
+.badge.multi,.badge.judge{background:var(--sel);color:var(--accent);border-color:var(--accent)}
+.tabs button.on{background:var(--accent);color:#fff}
+.flash{background:var(--card);border-radius:26px}
+.flash .a{color:var(--txt)}
+details h4{color:var(--accent)}
+a{color:var(--accent)}
+.stat-box b,.cat span,.stat-row .num{font-variant-numeric:tabular-nums;font-family:ui-monospace,"SF Mono","JetBrains Mono",monospace}
 @media (max-width:640px){header{padding-top:28px}h1{font-size:23px}.topnav{margin-left:14px;margin-right:14px}}
-@media (min-width:1025px){.cat:hover,.opt:hover,button:hover{filter:none}button:focus-visible{outline:2px solid var(--red2);outline-offset:2px}}
+@media (min-width:1025px){.cat:hover,.opt:hover,button:hover{filter:none}button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}}
 
 /* ===== 答题统计 ===== */
 .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
-.stat-box{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center}
+.stat-box{background:var(--raise);border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center}
 .stat-box b{display:block;font-size:24px;line-height:1.2}
 .stat-box span{font-size:12.5px;color:var(--mut)}
-.stat-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(90px,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13px}
+.stat-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(90px,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
 .stat-row .nm{overflow-wrap:break-word}
 .stat-row .num{color:var(--mut);white-space:nowrap;text-align:right}
-.mini-bar{height:6px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
-.mini-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),#ffb042);border-radius:99px}
+.mini-bar{height:6px;background:var(--raise);border-radius:99px;overflow:hidden}
+.mini-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:99px}
 .cat .catstat{display:block;color:var(--mut);font-size:12.5px;margin-top:4px;font-weight:400}
 @media (max-width:640px){.stats-grid{grid-template-columns:repeat(2,1fr)}.stat-box b{font-size:21px}.stat-row{grid-template-columns:minmax(0,1fr) auto}.stat-row .mini-bar{grid-column:1/-1;order:3}}
 </style></head><body>
 <header><h1>马克思主义基本原理 · 复习站</h1><div class="sub">📝 题库：11 个作业 · 共 285 题（单选 / 多选 / 判断），可分类刷、混刷<br>📖 复习资料：教材 83 页重点 · 209 张速记卡、按页看重点（与题库分开，不混刷）</div></header>
-<nav class="topnav"><button id="nav-tiku" class="on" onclick="switchSec('tiku')">📝 题库练习</button><button id="nav-fuxi" onclick="switchSec('fuxi')">📖 复习资料</button></nav>
+<nav class="topnav"><button id="nav-tiku" class="on" onclick="switchSec('tiku')">📝 题库练习</button><button id="nav-fuxi" onclick="switchSec('fuxi')">📖 复习资料</button><button class="theme-switch" id="themeSwitch" role="switch" aria-checked="true" aria-label="深色模式" title="深色模式" onclick="toggleTheme()"><span class="knob" id="themeKnob">🌙</span></button></nav>
 <main>
 <div id="sec-tiku">
 <section id="home">
@@ -1622,4 +1625,6 @@ show();
 window.flip=flip;window.move=move;window.shuffleCards=shuffleCards;window.mark=mark;window.onlyMarked=onlyMarked;window.tab=tab;
 })();
 if(location.hash==='#fuxi')switchSec('fuxi');
-</script></body></html>
+</script><script>function syncTheme(){var d=document.documentElement.dataset.theme!=="light";var b=document.getElementById("themeSwitch");if(b)b.setAttribute("aria-checked",d);var k=document.getElementById("themeKnob");if(k)k.textContent=d?"🌙":"☀️"}
+function toggleTheme(){var n=document.documentElement.dataset.theme==="light"?"dark":"light";document.documentElement.dataset.theme=n;try{localStorage.setItem("makesiTheme",n)}catch(e){}syncTheme()}
+syncTheme();</script></body></html>
