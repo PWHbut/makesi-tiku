@@ -113,6 +113,51 @@ main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env
 }
 /* —— 减少动态 / 深色跟随系统 —— */
 @media (prefers-reduced-motion:reduce){*{transition:none!important}button:active{transform:none}}
+
+/* ===== 设计优化：液态玻璃 + 深色模式（参考 dinggao.design / darkmodedesign.com）===== */
+:root{color-scheme:dark;--bg:#08090c;--panel:rgba(255,255,255,.045);--panel2:rgba(255,255,255,.07);--line:rgba(255,255,255,.09);--txt:#f2f3f7;--mut:#9aa3b5;--red:#e5484d;--red2:#ff6b5e;--ok:#3dd68c;--bad:#ff6369}
+html{background:var(--bg)}
+body{background:
+ radial-gradient(900px 480px at 85% -10%,rgba(229,72,77,.20),transparent 60%),
+ radial-gradient(800px 520px at -10% 0%,rgba(255,176,66,.10),transparent 55%),
+ radial-gradient(1000px 700px at 50% 115%,rgba(80,100,255,.10),transparent 60%),
+ var(--bg);color:var(--txt);-webkit-font-smoothing:antialiased}
+::selection{background:rgba(229,72,77,.45);color:#fff}
+header{background:transparent;padding:40px 18px 8px;text-align:center}
+h1{font-size:30px;letter-spacing:.02em;background:linear-gradient(180deg,#fff,#c9cedb);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);font-size:13.5px}
+.topnav{top:12px;max-width:560px;margin:14px auto 4px;padding:6px;gap:6px;border-radius:99px;background:rgba(18,19,24,.62);border:1px solid var(--line);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);box-shadow:0 12px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.10)}
+.topnav button{background:transparent;color:var(--mut);border-radius:99px;box-shadow:none;transition:all .25s cubic-bezier(.34,1.4,.64,1)}
+.topnav button.on{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.07));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 16px rgba(0,0,0,.35)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+button{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:14px;transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .2s,border-color .2s}
+button:hover{background:rgba(255,255,255,.11)}
+button:active{transform:scale(.97)}
+.primary{background:linear-gradient(180deg,var(--red2),var(--red));color:#fff;border-color:rgba(255,255,255,.18);box-shadow:0 8px 24px rgba(229,72,77,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.primary:hover{background:linear-gradient(180deg,#ff7d6e,#f05257);filter:none}
+.cat{background:var(--panel2);border:1px solid var(--line)}
+.cat:hover{border-color:rgba(255,107,94,.45);transform:translateY(-1px)}
+.cat span,.meta,.hint,.small{color:var(--mut)}
+.stem{letter-spacing:.01em}
+.opt{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px}
+.opt:hover{border-color:rgba(255,255,255,.28);transform:translateX(3px);filter:none}
+.opt.sel{border-color:var(--red2);background:rgba(229,72,77,.14)}
+.opt.right{border-color:var(--ok);background:rgba(61,214,140,.13)}
+.opt.wrong{border-color:var(--bad);background:rgba(255,99,105,.13)}
+.bar{background:rgba(255,255,255,.08);height:6px}
+.bar i{background:linear-gradient(90deg,var(--red),#ffb042);border-radius:99px;transition:width .45s cubic-bezier(.34,1.3,.64,1)}
+.fb{border:1px solid var(--line)}
+.fb.ok{background:rgba(61,214,140,.10)}.fb.no{background:rgba(255,99,105,.10)}
+.badge{background:rgba(229,72,77,.20);color:#ff9d97;border:1px solid rgba(229,72,77,.4)}
+.badge.multi{background:rgba(168,110,255,.16);color:#cdb2ff;border-color:rgba(168,110,255,.4)}
+.badge.judge{background:rgba(80,160,255,.15);color:#a8ccff;border-color:rgba(80,160,255,.4)}
+.tabs button.on{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.07));color:#fff;border-color:rgba(255,255,255,.2)}
+.flash{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border-radius:26px}
+.flash .a{color:#ffb3ad}
+details h4{color:#ff9d97}
+a{color:#ff9d97}
+@media (max-width:640px){header{padding-top:28px}h1{font-size:23px}.topnav{margin-left:14px;margin-right:14px}}
+@media (min-width:1025px){.cat:hover,.opt:hover,button:hover{filter:none}button:focus-visible{outline:2px solid var(--red2);outline-offset:2px}}
 </style></head><body>
 <header><h1>马克思主义基本原理 · 复习站</h1><div class="sub">📝 题库：11 个作业 · 共 285 题（单选 / 多选 / 判断），可分类刷、混刷<br>📖 复习资料：教材 83 页重点 · 209 张速记卡、按页看重点（与题库分开，不混刷）</div></header>
 <nav class="topnav"><button id="nav-tiku" class="on" onclick="switchSec('tiku')">📝 题库练习</button><button id="nav-fuxi" onclick="switchSec('fuxi')">📖 复习资料</button></nav>
