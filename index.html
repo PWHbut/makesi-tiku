@@ -174,6 +174,60 @@ a{color:var(--accent)}
 .mini-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:99px}
 .cat .catstat{display:block;color:var(--mut);font-size:12.5px;margin-top:4px;font-weight:400}
 @media (max-width:640px){.stats-grid{grid-template-columns:repeat(2,1fr)}.stat-box b{font-size:21px}.stat-row{grid-template-columns:minmax(0,1fr) auto}.stat-row .mini-bar{grid-column:1/-1;order:3}}
+
+/* ===== 界面防重叠/防溢出 + 答错反馈（沿用 dinggao 黑白画布与钴蓝强调，不新增装饰色）===== */
+html,body{max-width:100%;overflow-x:clip}
+body{min-width:0}
+main,header,.topnav,.card,section,details{min-width:0;max-width:100%}
+h1,h2,h3,.sub,.meta,.hint,.stem,.fb,.small,.flash .q,.flash .a,details summary,details .bd,details li{overflow-wrap:anywhere;word-break:break-word}
+button{max-width:100%;white-space:normal;line-height:1.45;overflow-wrap:anywhere}
+.row{min-width:0}.row button{flex:1 1 0;min-width:0}
+.tabs{min-width:0}.tabs button{flex:1 1 0;min-width:0}
+.topnav{width:calc(100% - 28px)}
+.topnav button{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px}
+.topnav .theme-switch{flex:0 0 56px}
+#cats>h3{grid-column:1/-1;margin:0 0 12px}
+#cats{min-width:0}
+.cat{gap:12px;min-width:0}
+.cat>span:first-child{flex:1 1 auto;min-width:0;text-align:left}
+.cat>span:last-child{flex:0 0 auto;white-space:nowrap}
+.cat b,.cat .catstat{overflow-wrap:anywhere}
+.stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat-box{min-width:0;padding-left:6px;padding-right:6px}
+.stat-box b,.stat-box span{overflow-wrap:anywhere}
+.stat-row{min-width:0}
+.stat-row .nm{min-width:0}
+.stat-row .num{white-space:normal;overflow-wrap:anywhere}
+.meta{line-height:1.7}
+.badge{vertical-align:1px}
+.opt{position:relative;padding-right:42px;min-width:0}
+.opt .mark{float:none;position:absolute;right:15px;top:50%;transform:translateY(-50%);width:20px;text-align:center;pointer-events:none}
+.opts-judge{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts-judge .opt{padding-right:10px}
+.opts-judge .opt .mark{right:8px}
+.fb{max-width:100%}
+.flash{max-width:100%}
+.flash .q,.flash .a,.flash .meta{max-width:100%;min-width:0}
+details.card{overflow:hidden}
+details summary{padding-right:4px}
+details ul{padding-left:20px}
+details li{min-width:0}
+img,video,table,pre{max-width:100%}
+pre{overflow-x:auto}
+@keyframes zk-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.fb.shake{animation:zk-shake .38s ease}
+@media (max-width:640px){
+ .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .topnav{width:calc(100% - 28px)}
+ .cat>span:last-child{font-size:12.5px}
+ .stat-row{grid-template-columns:minmax(0,1fr) minmax(0,auto)}
+}
+@media (max-width:380px){
+ .topnav button{font-size:13.5px}
+ .row button{padding-left:8px;padding-right:8px}
+ .cat{gap:8px;padding-left:12px;padding-right:12px}
+}
+@media (prefers-reduced-motion:reduce){.fb.shake{animation:none}}
 </style></head><body>
 <header><h1>马克思主义基本原理 · 复习站</h1><div class="sub">📝 题库：11 个作业 · 共 285 题（单选 / 多选 / 判断），可分类刷、混刷<br>📖 复习资料：教材 83 页重点 · 209 张速记卡、按页看重点（与题库分开，不混刷）</div></header>
 <nav class="topnav"><button id="nav-tiku" class="on" onclick="switchSec('tiku')">📝 题库练习</button><button id="nav-fuxi" onclick="switchSec('fuxi')">📖 复习资料</button><button class="theme-switch" id="themeSwitch" role="switch" aria-checked="true" aria-label="深色模式" title="深色模式" onclick="toggleTheme()"><span class="knob" id="themeKnob">🌙</span></button></nav>
@@ -1651,6 +1705,7 @@ function submit(record=true){if(checked||!sel.size)return;checked=true;const q=l
   else if(sel.has(k)){b.classList.add('wrong');b.querySelector('.mark').textContent='✗'}
   b.disabled=true});
  const fb=$('fb');fb.style.display='block';fb.className='fb '+(ok?'ok':'no');
+ if(!ok&&record){try{if(navigator.vibrate)navigator.vibrate([90,50,90])}catch(e){}fb.classList.remove('shake');void fb.offsetWidth;fb.classList.add('shake')}
  const fmt=a=>q.type==='判断题'?q.options[a]:a.split('').join('、');
  let detail='';
  if(!ok&&q.type==='多选题'){const miss=q.answer.split('').filter(k=>!sel.has(k)),extra=[...sel].filter(k=>!q.answer.includes(k));
