@@ -158,6 +158,19 @@ details h4{color:#ff9d97}
 a{color:#ff9d97}
 @media (max-width:640px){header{padding-top:28px}h1{font-size:23px}.topnav{margin-left:14px;margin-right:14px}}
 @media (min-width:1025px){.cat:hover,.opt:hover,button:hover{filter:none}button:focus-visible{outline:2px solid var(--red2);outline-offset:2px}}
+
+/* ===== 答题统计 ===== */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.stat-box{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center}
+.stat-box b{display:block;font-size:24px;line-height:1.2}
+.stat-box span{font-size:12.5px;color:var(--mut)}
+.stat-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(90px,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13px}
+.stat-row .nm{overflow-wrap:break-word}
+.stat-row .num{color:var(--mut);white-space:nowrap;text-align:right}
+.mini-bar{height:6px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+.mini-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),#ffb042);border-radius:99px}
+.cat .catstat{display:block;color:var(--mut);font-size:12.5px;margin-top:4px;font-weight:400}
+@media (max-width:640px){.stats-grid{grid-template-columns:repeat(2,1fr)}.stat-box b{font-size:21px}.stat-row{grid-template-columns:minmax(0,1fr) auto}.stat-row .mini-bar{grid-column:1/-1;order:3}}
 </style></head><body>
 <header><h1>马克思主义基本原理 · 复习站</h1><div class="sub">📝 题库：11 个作业 · 共 285 题（单选 / 多选 / 判断），可分类刷、混刷<br>📖 复习资料：教材 83 页重点 · 209 张速记卡、按页看重点（与题库分开，不混刷）</div></header>
 <nav class="topnav"><button id="nav-tiku" class="on" onclick="switchSec('tiku')">📝 题库练习</button><button id="nav-fuxi" onclick="switchSec('fuxi')">📖 复习资料</button></nav>
@@ -166,6 +179,9 @@ a{color:#ff9d97}
 <section id="home">
 <div class="card"><div class="row"><button class="primary" onclick="start('mix')">全部混刷（285题）</button><button onclick="start('mixShuffle')">混刷 · 随机顺序</button></div>
 <p class="small" id="stat"></p></div>
+<div class="card" id="statsCard"><h3 style="margin:0">📊 答题统计</h3><div id="statsBody"></div>
+<div class="row" style="margin-top:12px"><button id="wrongBtn" onclick="startWrongStats()">只刷当前错题</button><button onclick="resetStats()">清空统计</button></div>
+<p class="small" style="margin-bottom:0">统计保存在本机浏览器：已答按做过的不同题目计，正确率按累计答题次数计；当前错题指最近一次答错、尚未答对的题。统计从加入此功能后开始累计。</p></div>
 
 <div class="card" id="cats"></div>
 <div class="card small">说明：题目提取自学习通 11 个作业；原作业未含答案，参考答案与解析为整理时按教材口径编写，个别题如与老师口径不同以课堂为准。进度与错题保存在本机浏览器。</div>
@@ -1498,12 +1514,38 @@ let list=[],idx=0,sel=new Set(),checked=false,wrong=[],right=0,modeName='';
 const $=id=>document.getElementById(id);
 const cats=[...new Set(Q.map(q=>q.cat))];
 function saved(){try{return JSON.parse(localStorage.getItem('makesi')||'{}')}catch(e){return{}}}
-function renderHome(){
+const qid=q=>q.cat+'|'+q.num;
+function loadStats(){try{return JSON.parse(localStorage.getItem('makesiStats')||'{}')}catch(e){return{}}}
+function recordStat(q,ok){const st=loadStats(),id=qid(q),r=st[id]||{a:0,c:0,last:null};
+ r.a++;if(ok)r.c++;r.last=ok?1:0;r.t=Date.now();st[id]=r;
+ try{localStorage.setItem('makesiStats',JSON.stringify(st))}catch(e){}}
+function statOf(qs,st){let done=0,att=0,cor=0,wrongN=0;
+ qs.forEach(q=>{const r=st[qid(q)];if(r&&r.a){done++;att+=r.a;cor+=r.c;if(r.last===0)wrongN++}});
+ return{total:qs.length,done,att,cor,wrong:wrongN,rate:att?Math.round(cor/att*100):null}}
+function renderStats(st){const o=statOf(Q,st);
+ const box=(v,l)=>`<div class="stat-box"><b>${v}</b><span>${l}</span></div>`;
+ $('statsBody').innerHTML='<div class="stats-grid">'
+  +box(o.done+' / '+o.total,'已答题目')
+  +box(o.rate===null?'—':o.rate+'%','正确率（累计 '+o.att+' 次）')
+  +box(o.wrong,'当前错题')
+  +box(o.done-o.wrong,'最近答对')
+  +'</div>'
+  +cats.map(c=>{const x=statOf(Q.filter(q=>q.cat===c),st),pct=x.total?Math.round(x.done/x.total*100):0;
+    return `<div class="stat-row"><span class="nm">${c}</span><span class="mini-bar"><i style="width:${pct}%"></i></span><span class="num">已答 ${x.done}/${x.total} · ${x.rate===null?'正确率 —':'正确率 '+x.rate+'%'} · 错题 ${x.wrong}</span></div>`}).join('');
+ const wb=$('wrongBtn');wb.textContent=o.wrong?`只刷当前错题（${o.wrong} 题）`:'只刷当前错题（暂无）';wb.disabled=!o.wrong;
+ return o}
+function renderHome(){const st=loadStats();
  $('cats').innerHTML='<h3 style="margin-top:0">按作业分类刷</h3>'+cats.map(c=>{
-  const n=Q.filter(q=>q.cat===c).length;
-  return `<button class="cat" onclick="startCat('${c}')"><b>${c}</b><span>${n} 题 ›</span></button>`}).join('');
+  const qs=Q.filter(q=>q.cat===c),x=statOf(qs,st);
+  return `<button class="cat" onclick="startCat('${c}')"><span style="color:inherit"><b>${c}</b><span class="catstat">已答 ${x.done}/${x.total} · ${x.rate===null?'正确率 —':'正确率 '+x.rate+'%'} · 错题 ${x.wrong}</span></span><span>${x.total} 题 ›</span></button>`}).join('');
+ renderStats(st);
  const s=saved();$('stat').textContent=s.done?`上次完成 ${s.done} 题，答对 ${s.right} 题。`:'';
 }
+function startWrongStats(){const st=loadStats();
+ list=Q.filter(q=>{const r=st[qid(q)];return r&&r.last===0});
+ if(!list.length){renderHome();return}modeName='当前错题重刷';begin()}
+function resetStats(){if(!confirm('确定清空全部答题统计吗？题目和复习资料不受影响。'))return;
+ localStorage.removeItem('makesiStats');localStorage.removeItem('makesi');renderHome()}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function start(m){list=Q.slice();if(m==='mixShuffle')shuffle(list);modeName=m==='mixShuffle'?'全部混刷·随机':'全部混刷';begin()}
 function startCat(c){list=Q.filter(q=>q.cat===c);modeName=c;begin()}
@@ -1537,7 +1579,7 @@ function memoOf(q){const keys=q.answer.split('').map(k=>q.options[k].replace(/[�
  return `「${cat}」→ 本题记：${keys}`}
 function submit(){if(checked||!sel.size)return;checked=true;const q=list[idx];
  const mine=[...sel].sort().join(''),ok=mine===q.answer.split('').sort().join('');
- if(ok)right++;else wrong.push(q);
+ if(ok)right++;else wrong.push(q);recordStat(q,ok);
  document.querySelectorAll('.opt').forEach(b=>{const k=b.dataset.k;
   if(q.answer.includes(k)){b.classList.add('right');b.querySelector('.mark').textContent='✓'}
   else if(sel.has(k)){b.classList.add('wrong');b.querySelector('.mark').textContent='✗'}
@@ -1554,7 +1596,7 @@ function submit(){if(checked||!sel.size)return;checked=true;const q=list[idx];
 }
 function next(){idx++;if(idx>=list.length){finish()}else show()}
 function finish(){$('quiz').classList.add('hidden');$('done').classList.remove('hidden');
- $('score').textContent=`答对 ${right} / ${list.length} 题`;
+ $('score').textContent=`答对 ${right} / ${list.length} 题（正确率 ${list.length?Math.round(right/list.length*100):0}%）`;
  $('doneInfo').textContent=wrong.length?`错题 ${wrong.length} 道，可只刷错题巩固。`:'全部答对，太棒了！';
  localStorage.setItem('makesi',JSON.stringify({done:list.length,right}));
 }
