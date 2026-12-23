@@ -228,6 +228,41 @@ pre{overflow-x:auto}
  .cat{gap:8px;padding-left:12px;padding-right:12px}
 }
 @media (prefers-reduced-motion:reduce){.fb.shake{animation:none}}
+
+/* ===== 分类行溢出根源修复 + 全局同类排查 =====
+   根源1:#cats 网格列为 1fr,轨道最小宽=最长标题的最小内容宽,
+   长标题(无空格)把整列撑出卡片,右侧题数被挤出屏外。
+   改 minmax(0,1fr) 后列宽只按容器分,标题在列内换行。
+   根源2:.cat height:100% 再加 margin-bottom,按钮高出网格行,
+   与下一行重叠。改 height:auto + row-gap 间距。 */
+#cats{grid-template-columns:minmax(0,1fr);row-gap:10px;column-gap:0}
+#cats .cat{margin-bottom:0;height:auto;min-width:0;max-width:100%}
+.cat>span{margin-left:0}
+.cat>span:first-child{flex:1 1 0;min-width:0;overflow:hidden}
+.cat>span:last-child{flex:0 0 auto;white-space:nowrap;margin-left:0}
+.cat b{display:block;overflow-wrap:anywhere;word-break:break-word;line-height:1.5}
+.cat .catstat{display:block;overflow-wrap:anywhere;word-break:break-word}
+/* 同类:统计行 auto 列/中间列最小宽撑破容器 */
+.stat-row{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,auto)}
+.stat-row>*{min-width:0}
+.mini-bar{min-width:0;max-width:100%}
+/* 同类:flex 子项默认 min-width:auto 不收缩 */
+.flash>*{min-width:0;max-width:100%}
+.row>*,.tabs>*,.topnav>*{min-width:0}
+.stats-grid>*{min-width:0}
+details summary,details .bd{min-width:0;max-width:100%}
+.bar{max-width:100%}
+@media (min-width:641px){
+ #cats{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+}
+@media (min-width:1025px){
+ #cats{column-gap:14px}
+}
+@media (max-width:640px){
+ #cats{grid-template-columns:minmax(0,1fr)}
+ .stat-row{grid-template-columns:minmax(0,1fr) minmax(0,auto)}
+ .cat{gap:10px}
+}
 </style></head><body>
 <header><h1>马克思主义基本原理 · 复习站</h1><div class="sub">📝 题库：11 个作业 · 共 285 题（单选 / 多选 / 判断），可分类刷、混刷<br>📖 复习资料：教材 83 页重点 · 209 张速记卡、按页看重点（与题库分开，不混刷）</div></header>
 <nav class="topnav"><button id="nav-tiku" class="on" onclick="switchSec('tiku')">📝 题库练习</button><button id="nav-fuxi" onclick="switchSec('fuxi')">📖 复习资料</button><button class="theme-switch" id="themeSwitch" role="switch" aria-checked="true" aria-label="深色模式" title="深色模式" onclick="toggleTheme()"><span class="knob" id="themeKnob">🌙</span></button></nav>
