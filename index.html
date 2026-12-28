@@ -1732,6 +1732,21 @@ function pick(k){if(checked)return;const q=list[idx];
 function memoOf(q){const keys=q.answer.split('').map(k=>q.options[k].replace(/[，。；：、,.()（）\s]/g,'').slice(0,8)).join('＋');
  const cat={'绪论作业':'宣言问世、人民至上','第一章-1.马克思主义物质观':'物质客观实在、运动绝对静止相对','第一章-2.意识的能动作用':'意识源于物质、能动反作用','第一章-3.联系·发展·对立统一规律':'联系发展看矛盾、具体问题具体分析','第一章-4.量变质变规律·否定之否定规律':'量变积累、质变飞跃、否定是扬弃','第二章-实践与认识':'实践决定认识、认识反作用实践','第二章-真理与价值':'真理客观、实践检验、价值导向','第三章-唯物史观':'生产力决定生产关系、人民群众创历史','第四章-1.劳动价值论':'价值由抽象劳动、量由社会必要时间','第四章-2.剩余价值理论':'剩余价值源于劳动力、剥削看m/v','第四章-3.资本主义基本矛盾':'社会化生产对私人占有'}[q.cat]||'';
  return `「${cat}」→ 本题记：${keys}`}
+function scrollToFeedback(){const fb=$('fb'),nextBtn=$('next');
+ if(!fb||fb.style.display==='none'||$('quiz').classList.contains('hidden'))return;
+ const row=nextBtn?nextBtn.parentElement:fb;
+ const nav=document.querySelector('.topnav');
+ const topOffset=(nav?Math.max(0,nav.getBoundingClientRect().bottom):0)+12;
+ const bottomMargin=16,fbRect=fb.getBoundingClientRect(),rowRect=row.getBoundingClientRect();
+ if(fbRect.top>=topOffset&&rowRect.bottom<=window.innerHeight-bottomMargin)return;
+ const fbTopY=window.scrollY+fbRect.top-topOffset;
+ const rowBottomY=window.scrollY+rowRect.bottom-(window.innerHeight-bottomMargin);
+ const fits=(rowRect.bottom-fbRect.top)<=window.innerHeight-topOffset-bottomMargin;
+ let target=fits?Math.min(Math.max(window.scrollY,rowBottomY),fbTopY):fbTopY;
+ target=Math.max(0,target);
+ if(Math.abs(target-window.scrollY)<8)return;
+ const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ window.scrollTo({top:target,behavior:reduce?'auto':'smooth'})}
 function submit(record=true){if(checked||!sel.size)return;checked=true;const q=list[idx];
  const mine=[...sel].sort().join(''),ok=mine===q.answer.split('').sort().join('');
  let mem=null;if(record){if(ok)right++;else wrong.push(q);recordStat(q,ok);mem=recordMemory(q,ok)}
@@ -1750,6 +1765,7 @@ function submit(record=true){if(checked||!sel.size)return;checked=true;const q=l
  fb.innerHTML=`<b>${ok?'✓ 答对了':'✗ 答错了'}</b><br>你的答案：${fmt(mine)}<br>参考答案：${fmt(q.answer)}${detail}${q.exp?'<br>解析：'+q.exp:''}${memo}${memInfo}`;
  $('submit').classList.add('hidden');$('next').classList.remove('hidden');
  $('next').textContent=idx+1>=list.length?'查看结果':'下一题';saveSession();
+ if(record)requestAnimationFrame(()=>requestAnimationFrame(scrollToFeedback));
 }
 function next(){idx++;if(idx>=list.length){finish()}else show()}
 function finish(){$('quiz').classList.add('hidden');$('done').classList.remove('hidden');
