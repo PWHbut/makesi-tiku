@@ -1736,17 +1736,27 @@ function scrollToFeedback(){const fb=$('fb'),nextBtn=$('next');
  if(!fb||fb.style.display==='none'||$('quiz').classList.contains('hidden'))return;
  const row=nextBtn?nextBtn.parentElement:fb;
  const nav=document.querySelector('.topnav');
- const topOffset=(nav?Math.max(0,nav.getBoundingClientRect().bottom):0)+12;
- const bottomMargin=16,fbRect=fb.getBoundingClientRect(),rowRect=row.getBoundingClientRect();
- if(fbRect.top>=topOffset&&rowRect.bottom<=window.innerHeight-bottomMargin)return;
- const fbTopY=window.scrollY+fbRect.top-topOffset;
- const rowBottomY=window.scrollY+rowRect.bottom-(window.innerHeight-bottomMargin);
- const fits=(rowRect.bottom-fbRect.top)<=window.innerHeight-topOffset-bottomMargin;
- let target=fits?Math.min(Math.max(window.scrollY,rowBottomY),fbTopY):fbTopY;
+ const navH=nav?nav.getBoundingClientRect().height:0;
+ const topOffset=navH+28,bottomMargin=20;
+ const fbRect=fb.getBoundingClientRect(),rowRect=row.getBoundingClientRect();
+ const vh=window.innerHeight||document.documentElement.clientHeight;
+ if(fbRect.top>=topOffset&&rowRect.bottom<=vh-bottomMargin)return;
+ const y=window.scrollY||document.documentElement.scrollTop||0;
+ const fbTopY=y+fbRect.top-topOffset;
+ const rowBottomY=y+rowRect.bottom-(vh-bottomMargin);
+ const fits=(rowRect.bottom-fbRect.top)<=vh-topOffset-bottomMargin;
+ let target=fits?Math.min(Math.max(y,rowBottomY),fbTopY):fbTopY;
  target=Math.max(0,target);
- if(Math.abs(target-window.scrollY)<8)return;
  const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- window.scrollTo({top:target,behavior:reduce?'auto':'smooth'})}
+ try{window.scrollTo({top:target,behavior:reduce?'auto':'smooth'})}catch(e){window.scrollTo(0,target)}
+ /* 真机兜底:平滑滚动被浏览器/触摸取消时,450ms 后复查,没到位就直接定位 */
+ setTimeout(()=>{const r2=row.getBoundingClientRect(),f2=fb.getBoundingClientRect();
+  const vh2=window.innerHeight||document.documentElement.clientHeight;
+  if(r2.bottom>vh2-bottomMargin||f2.top<topOffset-4){
+   try{window.scrollTo({top:target,behavior:'auto'})}catch(e){window.scrollTo(0,target)}
+   const r3=row.getBoundingClientRect();
+   if(r3.bottom>(window.innerHeight||vh2)-bottomMargin&&row.scrollIntoView)
+    row.scrollIntoView({block:'end',behavior:'auto'})}},450)}
 function submit(record=true){if(checked||!sel.size)return;checked=true;const q=list[idx];
  const mine=[...sel].sort().join(''),ok=mine===q.answer.split('').sort().join('');
  let mem=null;if(record){if(ok)right++;else wrong.push(q);recordStat(q,ok);mem=recordMemory(q,ok)}
@@ -1765,7 +1775,7 @@ function submit(record=true){if(checked||!sel.size)return;checked=true;const q=l
  fb.innerHTML=`<b>${ok?'✓ 答对了':'✗ 答错了'}</b><br>你的答案：${fmt(mine)}<br>参考答案：${fmt(q.answer)}${detail}${q.exp?'<br>解析：'+q.exp:''}${memo}${memInfo}`;
  $('submit').classList.add('hidden');$('next').classList.remove('hidden');
  $('next').textContent=idx+1>=list.length?'查看结果':'下一题';saveSession();
- if(record)requestAnimationFrame(()=>requestAnimationFrame(scrollToFeedback));
+ if(record)setTimeout(scrollToFeedback,60);
 }
 function next(){idx++;if(idx>=list.length){finish()}else show()}
 function finish(){$('quiz').classList.add('hidden');$('done').classList.remove('hidden');
